@@ -1,0 +1,71 @@
+const CACHE_NAME = 'moto-valdo-condutor-v1';
+const urlsToCache = [
+    '/moto-valdo-condutor/', // Raiz do projeto no GitHub Pages
+    '/moto-valdo-condutor/index.html',
+    '/moto-valdo-condutor/css/style.css',
+    '/moto-valdo-condutor/js/app.js',
+    '/moto-valdo-condutor/js/api.js',
+    '/moto-valdo-condutor/js/map.js',
+    '/moto-valdo-condutor/manifest.json',
+    // Ícones
+    '/moto-valdo-condutor/assets/icon-72x72.png',
+    '/moto-valdo-condutor/assets/icon-96x96.png',
+    '/moto-valdo-condutor/assets/icon-128x128.png',
+    '/moto-valdo-condutor/assets/icon-144x144.png',
+    '/moto-valdo-condutor/assets/icon-152x152.png',
+    '/moto-valdo-condutor/assets/icon-512x512.jpg',
+    // Leaflet Offline (Opcional, mas útil para o CSS e JS do mapa)
+    'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css',
+    'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js'
+];
+
+// Instalação: Cacheia todos os arquivos estáticos
+self.addEventListener('install', event => {
+    event.waitUntil(
+        caches.open(CACHE_NAME)
+            .then(cache => {
+                console.log('Service Worker instalando e cacheando arquivos');
+                // Ajusta o caminho para a hospedagem do GitHub Pages (se for o caso)
+                const cachePaths = urlsToCache.map(url => {
+                    // Para servir corretamente em subdiretórios como o GitHub Pages
+                    return self.location.origin + url;
+                });
+                return cache.addAll(cachePaths);
+            })
+    );
+});
+
+// Ativação: Limpa caches antigos
+self.addEventListener('activate', event => {
+    const cacheWhitelist = [CACHE_NAME];
+    event.waitUntil(
+        caches.keys().then(cacheNames => {
+            return Promise.all(
+                cacheNames.map(cacheName => {
+                    if (cacheWhitelist.indexOf(cacheName) === -1) {
+                        return caches.delete(cacheName);
+                    }
+                })
+            );
+        })
+    );
+});
+
+// Fetch: Tenta buscar na rede, se falhar, usa o cache (Estratégia Cache-First para ativos)
+self.addEventListener('fetch', event => {
+    // Evita tentar cachear requisições não HTTP (como chrome-extension://)
+    if (event.request.url.startsWith('http')) {
+        event.respondWith(
+            caches.match(event.request)
+                .then(response => {
+                    // Retorna do cache se encontrado
+                    if (response) {
+                        return response;
+                    }
+
+                    // Caso contrário, busca na rede
+                    return fetch(event.request);
+                })
+        );
+    }
+});

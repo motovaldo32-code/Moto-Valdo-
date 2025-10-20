@@ -1,0 +1,103 @@
+document.addEventListener('DOMContentLoaded', () => {
+    const cadastroForm = document.getElementById('cadastroForm');
+    const loginForm = document.getElementById('loginForm');
+    const cadastroSection = document.getElementById('cadastro-section');
+    const loginSection = document.getElementById('login-section');
+    const appPrincipal = document.getElementById('app-principal');
+    const msgCadastro = document.getElementById('msg-cadastro');
+    const msgLogin = document.getElementById('msg-login');
+
+    // Função para simular o redirecionamento pós-cadastro
+    const redirectToLogin = () => {
+        cadastroSection.classList.remove('active-section');
+        cadastroSection.classList.add('hidden-section');
+        loginSection.classList.remove('hidden-section');
+        loginSection.classList.add('active-section');
+        
+        // Preenche o campo de login com o WhatsApp cadastrado (simulando um token/cookie)
+        const whatsappCadastrado = document.getElementById('whatsapp').value;
+        document.getElementById('login-whatsapp').value = whatsappCadastrado;
+        
+        msgCadastro.innerHTML = '✅ Cadastro concluído! Por favor, faça login para continuar.';
+        msgCadastro.classList.add('sucesso');
+        msgCadastro.classList.remove('erro');
+    };
+
+    // 1. Lógica do Formulário de Cadastro
+    cadastroForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        
+        msgCadastro.innerHTML = 'Aguarde, enviando seus dados para o Painel Administrativo...';
+        msgCadastro.classList.remove('sucesso', 'erro');
+
+        const formData = new FormData(cadastroForm);
+        const condutorData = {};
+        formData.forEach((value, key) => condutorData[key] = value);
+
+        // Simulação da lógica de validação de CNH
+        if (condutorData.cnh === '') {
+            condutorData.cnh = 'NÃO POSSUI';
+        }
+
+        // Simulação do contato com o Backend/Painel Administrativo
+        try {
+            // A função 'sendCadastroToBackend' está definida em js/api.js
+            const response = await sendCadastroToBackend(condutorData); 
+
+            if (response.success) {
+                // Se o cadastro for aceito (simulação de sucesso do Painel Admin)
+                console.log('Dados enviados com sucesso:', condutorData);
+                redirectToLogin();
+            } else {
+                // Simulação de erro do servidor
+                msgCadastro.innerHTML = `❌ Erro no cadastro: ${response.message}`;
+                msgCadastro.classList.add('erro');
+            }
+
+        } catch (error) {
+            console.error('Erro de rede ou servidor:', error);
+            msgCadastro.innerHTML = '❌ Erro de conexão. Tente novamente mais tarde.';
+            msgCadastro.classList.add('erro');
+        }
+    });
+
+    // 2. Lógica do Formulário de Login
+    loginForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        
+        msgLogin.innerHTML = 'Tentando fazer login...';
+        msgLogin.classList.remove('sucesso', 'erro');
+
+        const loginData = {
+            whatsapp: document.getElementById('login-whatsapp').value,
+            senha: document.getElementById('login-senha').value 
+        };
+
+        // A função 'authenticateDriver' está definida em js/api.js
+        try {
+            const response = await authenticateDriver(loginData); 
+
+            if (response.success) {
+                // Login bem-sucedido: Redireciona para o App Principal com o Mapa
+                msgLogin.innerHTML = '✅ Login realizado com sucesso! Bem-vindo(a) Moto Valdo Condutor.';
+                msgLogin.classList.add('sucesso');
+
+                loginSection.classList.remove('active-section');
+                loginSection.classList.add('hidden-section');
+                appPrincipal.classList.remove('hidden-section');
+                appPrincipal.classList.add('active-section');
+                
+                // Inicializa o mapa (Função definida em js/map.js)
+                initializeMap(); 
+
+            } else {
+                // Falha no Login
+                msgLogin.innerHTML = `❌ Falha no login: ${response.message}`;
+                msgLogin.classList.add('erro');
+            }
+        } catch (error) {
+            msgLogin.innerHTML = '❌ Erro de rede. Tente novamente.';
+            msgLogin.classList.add('erro');
+        }
+    });
+});

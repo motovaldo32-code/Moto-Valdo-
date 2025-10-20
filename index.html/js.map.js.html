@@ -1,0 +1,117 @@
+let map = null;
+let marker = null;
+let currentStatus = 'offline'; // 'online' ou 'offline'
+
+// Coordenadas de Monte Alegre, Pará (exemplo)
+const MONTE_ALEGRE_COORD = [-2.0075, -54.0725]; 
+const INITIAL_ZOOM = 13;
+
+function initializeMap() {
+    if (map !== null) {
+        map.remove(); // Limpa se já existir
+    }
+    
+    // 1. Inicializa o mapa no container 'map'
+    map = L.map('map').setView(MONTE_ALEGRE_COORD, INITIAL_ZOOM);
+
+    // 2. Adiciona a camada do OpenStreetMap
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 19,
+        attribution: '© OpenStreetMap - Moto Valdo'
+    }).addTo(map);
+
+    // 3. Adiciona um marcador inicial
+    marker = L.marker(MONTE_ALEGRE_COORD).addTo(map)
+        .bindPopup("Sua localização atual.").openPopup();
+
+    // 4. Configura o botão de Status Online/Offline
+    const btnStatus = document.getElementById('btn-status');
+    btnStatus.addEventListener('click', toggleDriverStatus);
+    
+    updateDriverStatus(currentStatus); // Inicializa o estado visual
+
+    // 5. Tenta obter a localização real do condutor (Geolocalização)
+    getCurrentLocation(); 
+}
+
+function getCurrentLocation() {
+    const mapStatus = document.getElementById('map-status');
+
+    if (!navigator.geolocation) {
+        mapStatus.innerHTML = "❌ Geolocalização não suportada pelo seu navegador.";
+        return;
+    }
+
+    mapStatus.innerHTML = "Procurando sua localização...";
+
+    navigator.geolocation.watchPosition((position) => {
+        const lat = position.coords.latitude;
+        const lng = position.coords.longitude;
+        const accuracy = position.coords.accuracy;
+
+        const newLatLng = [lat, lng];
+
+        // Atualiza o marcador e centraliza o mapa
+        marker.setLatLng(newLatLng).setPopupContent(`Nova Posição (Precisão: ${Math.round(accuracy)}m)`).openPopup();
+        map.setView(newLatLng);
+        
+        mapStatus.innerHTML = `✅ Localizado! Lat: ${lat.toFixed(4)}, Lng: ${lng.toFixed(4)} (Precisão: ${Math.round(accuracy)}m).`;
+
+        // Se estiver online, envia a localização para o Backend
+        if (currentStatus === 'online') {
+            sendLocationToBackend(lat, lng);
+        }
+
+    }, (error) => {
+        mapStatus.innerHTML = "⚠️ Falha ao obter localização. Verifique as permissões.";
+        console.error("Erro na geolocalização:", error);
+    }, {
+        enableHighAccuracy: true,
+        timeout: 5000,
+        maximumAge: 0
+    });
+}
+
+function sendLocationToBackend(lat, lng) {
+    // ******************************************************************
+    // ** ESTA É A PARTE QUE DEVERÁ SER INTEGRADA COM O SEU BACKEND      **
+    // ** Para enviar a localização em tempo real.                       **
+    // ******************************************************************
+    console.log(`[Status: ${currentStatus}] Enviando localização: ${lat}, ${lng} (A cada poucos segundos)`);
+    // Exemplo de código futuro com API:
+    /*
+    fetch(API_BASE_URL + '/update-location', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ lat, lng, driverId: 'ID_DO_CONDUTOR' })
+    });
+    */
+}
+
+function updateDriverStatus(newStatus) {
+    const btnStatus = document.getElementById('btn-status');
+    currentStatus = newStatus;
+    
+    if (newStatus === 'online') {
+        btnStatus.classList.remove('btn-status-offline');
+        btnStatus.classList.add('btn-status-online');
+        btnStatus.innerHTML = 'ONLINE - Pronto para Corridas';
+    } else {
+        btnStatus.classList.remove('btn-status-online');
+        btnStatus.classList.add('btn-status-offline');
+        btnStatus.innerHTML = 'OFFLINE - Clicar para Ficar Online';
+    }
+}
+
+function toggleDriverStatus() {
+    if (currentStatus === 'offline') {
+        updateDriverStatus('online');
+        alert("Você está Online! Aguardando chamadas...");
+    } else {
+        updateDriverStatus('offline');
+        alert("Você está Offline. Nenhuma chamada será recebida.");
+    }
+}
+
+// Torna a função de inicialização global para ser chamada em app.js
+window.initializeMap = initializeMap;

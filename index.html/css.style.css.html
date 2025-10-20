@@ -1,0 +1,205 @@
+/* Importação de Fonte e Reset Básico */
+@import url('https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap');
+
+:root {
+    --cor-principal: #007bff; /* Azul - Padrão */
+    --cor-secundaria: #FF8C00; /* Laranja Forte - do Logo */
+    --cor-sucesso: #28a745;
+    --cor-erro: #dc3545;
+    --cor-fundo: #f8f9fa;
+    --cor-texto: #333;
+    --cor-borda: #ccc;
+    --cor-btn-offline: #dc3545;
+    --cor-btn-online: #28a745;
+}
+
+body {
+    font-family: 'Roboto', sans-serif;
+    margin: 0;
+    padding: 0;
+    background-color: var(--cor-fundo);
+    color: var(--cor-texto);
+    line-height: 1.6;
+}
+
+/* GRADIENTE DO LOGO (Cor.png) como fundo opcional para o corpo */
+/* body {
+    background-image: linear-gradient(to bottom, #FF4500, #FFA500, #FFFF00);
+    background-attachment: fixed;
+} */
+
+.container {
+    max-width: 600px;
+    margin: 20px auto;
+    padding: 20px;
+    background-color: #fff;
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.header {
+    text-align: center;
+    padding: 20px 0;
+    background-color: #004d99; /* Azul escuro para contraste */
+    color: white;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    margin-bottom: 20px;
+}
+
+.header-logo {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    margin-bottom: 10px;
+    border: 3px solid white;
+}
+
+h2 {
+    color: var(--cor-secundaria);
+    border-bottom: 2px solid var(--cor-borda);
+    padding-bottom: 10px;
+    margin-top: 0;
+}
+
+/* Formulário */
+.form-group {
+    margin-bottom: 15px;
+}
+
+label {
+    display: block;
+    margin-bottom: 5px;
+    font-weight: 700;
+}
+
+input[type="text"],
+input[type="tel"],
+input[type="password"],
+input[type="file"] {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid var(--cor-borda);
+    border-radius: 4px;
+    box-sizing: border-box;
+    font-size: 16px;
+}
+
+input[type="file"] {
+    padding: 5px;
+}
+
+small {
+    display: block;
+    margin-top: 5px;
+    color: #6c757d;
+    font-size: 0.85em;
+}
+
+/* Botões */
+.btn-primary {
+    background-color: var(--cor-secundaria);
+    color: white;
+    padding: 12px 20px;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 1em;
+    font-weight: 700;
+    width: 100%;
+    transition: background-color 0.3s;
+    margin-top: 10px;
+}
+
+.btn-primary:hover {
+    background-color: #e67e00; /* Laranja um pouco mais escuro */
+}
+
+/* Status e Mensagens */
+.mensagem-status {
+    padding: 10px;
+    margin-top: 15px;
+    border-radius: 4px;
+    text-align: center;
+    font-weight: 700;
+}
+
+.mensagem-status.sucesso {
+    background-color: #d4edda;
+    color: var(--cor-sucesso);
+    border: 1px solid #c3e6cb;
+}
+
+.mensagem-status.erro {
+    background-color: #f8d7da;
+    color: var(--cor-erro);
+    border: 1px solid #f5c6cb;
+}
+
+/* Seções */
+.hidden-section {
+    display: none;
+}
+
+.active-section {
+    display: block;
+}
+
+/* Mapa */
+#map-container {
+    margin-top: 20px;
+    border: 1px solid var(--cor-borda);
+    border-radius: 4px;
+    overflow: hidden;
+}
+
+#map {
+    height: 300px; /* Altura do mapa bem visível */
+    width: 100%;
+    z-index: 1; /* Para o mapa ficar acima de outros elementos na seção */
+}
+
+.map-status {
+    padding: 10px;
+    background-color: #f0f0f0;
+    text-align: center;
+    font-size: 0.9em;
+}
+
+/* Botão de Status do Condutor */
+.btn-status-offline, .btn-status-online {
+    padding: 15px;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 1.1em;
+    font-weight: 700;
+    width: 100%;
+    margin-top: 20px;
+    transition: background-color 0.3s;
+}
+
+.btn-status-offline {
+    background-color: var(--cor-btn-offline);
+    color: white;
+}
+
+.btn-status-offline:hover {
+    background-color: #c82333;
+}
+
+.btn-status-online {
+    background-color: var(--cor-btn-online);
+    color: white;
+}
+
+.btn-status-online:hover {
+    background-color: #218838;
+}
+
+/* Responsividade */
+@media (max-width: 620px) {
+    .container {
+        margin: 10px;
+        padding: 15px;
+    }
+}

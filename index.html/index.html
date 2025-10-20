@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Moto Valdo Condutor - Cadastro</title>
+    
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#FF8C00"> <link rel="apple-touch-icon" href="assets/icon-152x152.png">
+
+    <link rel="stylesheet" href="css/style.css">
+    
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/SJPdeB/ZiZ/y8L+K4="
+    crossorigin=""/>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+    integrity="sha256-20n636S2wVl4+J6bM9jB7JvA2Ggq5zGf3F2D4QdK2h4="
+    crossorigin=""></script>
+</head>
+<body>
+    <header class="header">
+        <img src="assets/icon-152x152.png" alt="Logo Moto Valdo" class="header-logo">
+        <h1>Moto Valdo Condutor</h1>
+        <p>Monte Alegre - Pará - Brasil</p>
+    </header>
+
+    <main class="container">
+        <section id="cadastro-section" class="active-section">
+            <h2>Cadastro de Condutor</h2>
+            <form id="cadastroForm">
+                <div class="form-group">
+                    <label for="whatsapp">WhatsApp (DDD + Número):</label>
+                    <input type="tel" id="whatsapp" name="whatsapp" placeholder="Ex: 91987654321" required pattern="[0-9]{10,11}" title="Apenas números, com DDD (10 ou 11 dígitos).">
+                    <small>Aceita qualquer DDD e estado brasileiro.</small>
+                </div>
+
+                <div class="form-group">
+                    <label for="cpf">CPF:</label>
+                    <input type="text" id="cpf" name="cpf" placeholder="Ex: 123.456.789-00" required pattern="[0-9]{3}\.?[0-9]{3}\.?[0-9]{3}\-?[0-9]{2}" title="CPF com 11 dígitos.">
+                </div>
+                
+                <div class="form-group">
+                    <label for="endereco">Endereço Residencial:</label>
+                    <input type="text" id="endereco" name="endereco" placeholder="Rua, Bairro, Cidade, Estado" required>
+                    <small>Sua localização é importante para o serviço.</small>
+                </div>
+
+                <div class="form-group">
+                    <label for="fotoFacial">Foto Facial do Condutor (Rosto):</label>
+                    <input type="file" id="fotoFacial" name="fotoFacial" accept="image/*" required>
+                    <small>Para segurança e identificação.</small>
+                </div>
+
+                <div class="form-group">
+                    <label for="modeloMoto">Modelo da Moto:</label>
+                    <input type="text" id="modeloMoto" name="modeloMoto" placeholder="Ex: Honda CG 160 Titan" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="placaMoto">Placa da Moto:</label>
+                    <input type="text" id="placaMoto" name="placaMoto" placeholder="Ex: BRA-2E19" required pattern="[A-Z]{3}-?[0-9]{1}[A-Z0-9]{1}[0-9]{2}">
+                </div>
+
+                <div class="form-group">
+                    <label for="cnh">Número da CNH (Opcional):</label>
+                    <input type="text" id="cnh" name="cnh" placeholder="Deixe em branco se não possuir CNH">
+                    <small>O cadastro será concluído mesmo sem CNH, mas pode restringir o uso.</small>
+                </div>
+
+                <button type="submit" class="btn-primary">Concluir Cadastro e Ir para Login</button>
+            </form>
+            <p id="msg-cadastro" class="mensagem-status"></p>
+        </section>
+
+        <section id="login-section" class="hidden-section">
+            <h2>Acesso do Condutor</h2>
+            <form id="loginForm">
+                <div class="form-group">
+                    <label for="login-whatsapp">WhatsApp (Login):</label>
+                    <input type="tel" id="login-whatsapp" name="login-whatsapp" placeholder="Seu WhatsApp cadastrado" required>
+                </div>
+                <div class="form-group">
+                    <label for="login-senha">Senha Provisória:</label>
+                    <input type="password" id="login-senha" name="login-senha" placeholder="Aguardando Painel Admin..." required>
+                    <small>A senha será gerenciada pelo Painel Administrativo.</small>
+                </div>
+                <button type="submit" class="btn-primary">Fazer Login e Iniciar</button>
+            </form>
+            <p id="msg-login" class="mensagem-status"></p>
+        </section>
+
+        <section id="app-principal" class="hidden-section">
+            <h2>Localização do Condutor</h2>
+            <div id="map-container">
+                <div id="map"></div>
+                <p class="map-status" id="map-status">Carregando mapa em Monte Alegre, Pará...</p>
+            </div>
+            <button id="btn-status" class="btn-status-offline">Offline - Clicar para Ficar Online</button>
+        </section>
+    </main>
+
+    <script src="js/app.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/map.js"></script>
+
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('sw.js')
+                    .then(reg => console.log('Service Worker registrado com sucesso: ', reg.scope))
+                    .catch(err => console.log('Falha no registro do Service Worker: ', err));
+            });
+        }
+    </script>
+</body>
+</html>

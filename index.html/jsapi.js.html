@@ -1,0 +1,76 @@
+// A URL base da sua futura API (Backend - Painel Administrativo)
+// Substitua pela URL real após hospedar o Backend.
+const API_BASE_URL = 'https://api.seudominio.com.br/motovaldo'; 
+
+/**
+ * Simula o envio de dados de cadastro para o Backend/Painel Administrativo.
+ * @param {object} data - Dados do condutor a serem enviados.
+ * @returns {Promise<object>} - Objeto com sucesso (true/false) e mensagem.
+ */
+async function sendCadastroToBackend(data) {
+    console.log("Simulando POST para: " + API_BASE_URL + "/cadastro");
+    console.log("Dados a serem enviados:", data);
+
+    // ******************************************************************
+    // ** ESTA É A PARTE QUE DEVERÁ SER SUBSTITUÍDA PELA REQUISIÇÃO REAL **
+    // ** Para o Backend real (Node.js/MongoDB):                         **
+    // ******************************************************************
+    /*
+    const response = await fetch(API_BASE_URL + '/cadastro', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(data)
+    });
+
+    if (!response.ok) {
+        throw new Error('Falha no servidor ao processar o cadastro.');
+    }
+    return await response.json();
+    */
+    
+    // ** SIMULAÇÃO DE SUCESSO **
+    return new Promise(resolve => {
+        setTimeout(() => {
+            resolve({ 
+                success: true, 
+                message: "Cadastro aprovado. Aguarde aprovação final do Painel Admin e use seu WhatsApp para login." 
+            });
+        }, 1500); // Atraso para simular a rede
+    });
+}
+
+/**
+ * Simula a autenticação de login.
+ * @param {object} credentials - WhatsApp e Senha do condutor.
+ * @returns {Promise<object>} - Objeto com sucesso (true/false) e mensagem.
+ */
+async function authenticateDriver(credentials) {
+    console.log("Simulando POST para: " + API_BASE_URL + "/login");
+
+    // ** SIMULAÇÃO DE SUCESSO/FALHA **
+    return new Promise(resolve => {
+        setTimeout(() => {
+            if (credentials.whatsapp && credentials.senha) {
+                // Simula que qualquer senha é aceita por enquanto
+                resolve({ 
+                    success: true, 
+                    token: 'fake-jwt-token-12345',
+                    message: "Autenticação bem-sucedida."
+                });
+            } else {
+                resolve({ 
+                    success: false, 
+                    message: "WhatsApp ou senha inválidos. Contate o Painel Administrativo." 
+                });
+            }
+        }, 1000); // Atraso para simular a rede
+    });
+}
+
+// Exporta as funções para serem usadas em app.js
+// Em um ambiente de módulo moderno, usaríamos 'export'.
+// Aqui, elas são globais ou referenciadas diretamente.
+// window.sendCadastroToBackend = sendCadastroToBackend; 
+// window.authenticateDriver = authenticateDriver;
